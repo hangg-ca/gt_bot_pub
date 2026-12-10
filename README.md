@@ -318,4 +318,6 @@ bot_sandbox/                  # runtime state, NOT in any repo, NOT cloud-synced
 - Built on Claude Code's **Channels** feature, which was a research preview when
   this bot was built. Flags and plugin names may have changed since then.
   Check the current Claude Code docs.
-- License: [MIT](LICENSE). Use the patterns however you like.
+- License: [CC BY-NC 4.0](LICENSE). You're welcome to learn from and adapt
+  these patterns for non-commercial use, with credit and a link back to this
+  repo. Commercial use needs my written permission.
