@@ -10,6 +10,10 @@
 > **high-level pseudocode, not the production source.** The real bot touches
 > private accounts and family data, so that repo stays private. Copy the
 > *patterns*. If you build something similar, I'd like to hear about it.
+>
+> Companion project: [pa_monitor_pub](https://github.com/hangg-ca/pa_monitor_pub),
+> the self-hosted portfolio terminal whose research hub and knowledge base this
+> bot feeds.
 
 ---
 
