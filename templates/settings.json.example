@@ -1,0 +1,69 @@
+{
+  "enabledPlugins": {
+    "telegram@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "mcp__<gmail_connector>__send_message",
+      "mcp__<gmail_connector>__reply",
+      "mcp__<gmail_connector>__forward",
+      "mcp__<gmail_connector>__create_draft",
+      "mcp__<gmail_connector>__trash_message",
+      "mcp__<gmail_connector>__label_message",
+      "mcp__<calendar_connector>__delete_event",
+      "mcp__<brokerage_connector>__create_order_instruction"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -File \"<repo>/scripts/session_hydrate.ps1\"",
+            "timeout": 30,
+            "statusMessage": "Hydrating bot memory"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -File \"<repo>/scripts/stop_hook_require_telegram_reply.ps1\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|mcp__plugin_telegram_telegram__(reply|edit_message|react)|mcp__<calendar_connector>__.*|mcp__claude-in-chrome__(form_input|file_upload|upload_image)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<python>\" -I \"<repo>/scripts/sentinel_hook.py\"",
+            "timeout": 15,
+            "statusMessage": "Sentinel taint check"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<python>\" -I \"<repo>/scripts/provenance.py\" hook",
+            "timeout": 15,
+            "statusMessage": "Provenance check"
+          }
+        ]
+      }
+    ]
+  }
+}

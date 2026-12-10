@@ -1,0 +1,74 @@
+# Wiki schema
+
+Read at the start of every bot session. It defines how this knowledge base
+works. (Karpathy's LLM-Wiki pattern: the model maintains the wiki, humans can
+read and correct it.)
+
+## Each turn
+
+1. **Query.** Before answering, scan the relevant pages. Cite them as `[[slug]]`.
+2. **Answer.**
+3. **Ingest.** After answering, add durable, non-obvious facts to the right
+   page.
+4. **Lint (weekly or on request).** Broken `[[refs]]`, orphan pages, stale
+   `updated:` dates, contradictions. Report them, don't auto-fix.
+
+## Layout
+
+```
+wiki/
+├── schema.md        this file
+├── index.md         catalog of pages
+├── log.md           append-only audit trail (written by turn_log.py)
+├── identities.md    Telegram id → person (injected every session)
+├── recent.md        rolling ~48 h turn log (written by turn_log.py)
+├── goals.md         GENERATED view of the goals ledger. Don't edit
+├── people/          one page per person
+├── chats/           one page per Telegram chat: chats/<chat_id>.md
+├── projects/        anything with a goal, a deadline or a deliverable
+├── topics/          reusable knowledge referenced from several pages
+└── routines/        scheduled jobs (frontmatter + prompt)
+```
+
+## Page format
+
+```markdown
+---
+name: kebab-case-slug
+type: person | chat | project | topic | routine
+description: one line, used to judge relevance when scanning
+updated: YYYY-MM-DD
+---
+```
+
+- Prefer appending a dated bullet over rewriting history:
+  `- 2026-05-15: started phase 2 [said:owner 2026-05-15]`
+- Convert relative dates to absolute dates on write.
+- Links to pages that don't exist yet are fine. They mark pages worth writing.
+
+## Provenance tags (people/, chats/ and people-facing projects/)
+
+Every new fact line ends with exactly one tag:
+
+| Tag | Meaning |
+|---|---|
+| `[said:<who> <date>]` | The person told us |
+| `[src:<source> <date>]` | A website, document or email |
+| `[verified:<source> <date>]` | The bot checked it against a source just now |
+| `[inferred <date>]` | The bot's own reading. Always state it as an inference later |
+
+Treat untagged older lines as unverified.
+
+## Save vs skip
+
+Save: decisions + the reason behind them, preferences, roles, deadlines, open
+threads (→ goals ledger), conventions, non-obvious facts.
+
+Skip: chit-chat, emotional venting, one-off lookups with no lasting signal,
+anything derivable from the source again.
+
+## Privacy
+
+- On group turns, read and write ONLY that group's `chats/` page.
+- Never copy one person's private page content into another chat.
+- Secrets never go in the wiki.
